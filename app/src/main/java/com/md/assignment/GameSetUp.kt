@@ -39,6 +39,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class GameSetUp : ComponentActivity(), SensorEventListener {
 
@@ -116,7 +118,6 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
                 if (players.isNotEmpty()) { //if none of the players are empty spaces, selects a random player to go first
                     firstPlayer = players.random()
                 }
-                println(firstPlayer)
             }
         }
     }

@@ -30,6 +30,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,6 +85,27 @@ class MainActivity : ComponentActivity() {
                     ) {
                         Text("View Statistics")
                     }
+                    Button(onClick = {
+                        lifecycleScope.launch {
+                            try {
+                                val playerDao = DatabaseProvider
+                                    .getDatabase(this@MainActivity)
+                                    .playerDao()
+
+                                playerDao.insertPlayer(
+                                    Player(playerName = "Test Player")
+                                )
+                                val players = playerDao.getAllPlayers()
+
+                                Log.d("DatabaseTest", "Saved Players: $players")
+                            } catch (e: Exception) {
+                                Log.e("DatabaseTest", "Database test failed", e)
+                            }
+                        }
+                    }) {
+                        Text("Test Database")
+                    }
+
 //                    some banter specific to players of the game
                     Text(
                         text = "Remember:",
