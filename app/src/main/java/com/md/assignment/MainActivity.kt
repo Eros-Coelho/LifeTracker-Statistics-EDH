@@ -88,18 +88,27 @@ class MainActivity : ComponentActivity() {
                     Button(onClick = {
                         lifecycleScope.launch {
                             try {
-                                val playerDao = DatabaseProvider
+                                val gameDao = DatabaseProvider
                                     .getDatabase(this@MainActivity)
-                                    .playerDao()
+                                    .gameDao()
 
-                                playerDao.insertPlayer(
-                                    Player(playerName = "Test Player")
+                                gameDao.insertGame(
+                                    Game(
+                                        player1 = "Test Player 1",
+                                        player2 = "Test Player 2",
+                                        player3 = "Test Player 3",
+                                        player4 = "Test Player 4",
+                                        winner = "Test Player 1",
+                                        rounds = 8
+                                    )
                                 )
-                                val players = playerDao.getAllPlayers()
+//                                retrieving all saved games
+                                val games = gameDao.getAllGames()
 
-                                Log.d("DatabaseTest", "Saved Players: $players")
+                                Log.d("GameDatabaseTest", "Saved games: $games")
+
                             } catch (e: Exception) {
-                                Log.e("DatabaseTest", "Database test failed", e)
+                                Log.e("GameDatabaseTest", "Game database test failed", e)
                             }
                         }
                     }) {
