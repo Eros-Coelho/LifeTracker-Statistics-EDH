@@ -67,7 +67,7 @@ class LifeTracker : ComponentActivity() {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xff424242))
+                    .background(Color(0xFF000021)) //0xff424242
             ) {
 //                uses 3 rows for players 1 and 2, a narrow row in the middle for option buttons, then another row at the bottom for players 3 and 4
                 Row(
@@ -97,7 +97,7 @@ class LifeTracker : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxHeight()
                             .width(4.dp)
-                            .background(Color.Black)
+                            .background(Color.White)
                     )
                     Column(
                         modifier = Modifier
@@ -192,7 +192,7 @@ class LifeTracker : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxHeight()
                             .width(4.dp)
-                            .background(Color.Black)
+                            .background(Color.White)
                     )
                     Column(
                         modifier = Modifier

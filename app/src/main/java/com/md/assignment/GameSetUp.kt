@@ -41,6 +41,14 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExperimentalMaterial3Api
 
 class GameSetUp : ComponentActivity(), SensorEventListener {
 
@@ -57,6 +65,9 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
     private var player2Name by mutableStateOf("")
     private var player3Name by mutableStateOf("")
     private var player4Name by mutableStateOf("")
+
+    //
+    private var savedPlayers by mutableStateOf<List<Player>>(emptyList())
 
     //    storing the accelerometer readings and controlling shake detection
     private var lastX = 0f
@@ -143,6 +154,7 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
         sensorManager.unregisterListener(this)
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -151,8 +163,21 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
+//        retrieving all saved player records when game setup opens
+        lifecycleScope.launch {
+            savedPlayers = DatabaseProvider
+                .getDatabase(this@GameSetUp)
+                .playerDao()
+                .getAllPlayers()
+        }
+
         setContent {
             var showShakeDialog by remember { mutableStateOf(false) } //variable to show pop up notification when needed
+
+            var player1Expanded by remember { mutableStateOf(false) }
+            var player2Expanded by remember { mutableStateOf(false) }
+            var player3Expanded by remember { mutableStateOf(false) }
+            var player4Expanded by remember { mutableStateOf(false) }
 
 //            box to keep everything in the centre
             Box(
@@ -173,26 +198,191 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    TextField(
-                        value = player1Name,
-                        onValueChange = { player1Name = it },
-                        label = { Text("Player 1") }
-                    )
-                    TextField(
-                        value = player2Name,
-                        onValueChange = { player2Name = it },
-                        label = { Text("Player 2") }
-                    )
-                    TextField(
-                        value = player3Name,
-                        onValueChange = { player3Name = it },
-                        label = { Text("Player 3") }
-                    )
-                    TextField(
-                        value = player4Name,
-                        onValueChange = { player4Name = it },
-                        label = { Text("Player 4") }
-                    )
+
+                    ExposedDropdownMenuBox(
+                        expanded = player1Expanded,
+                        onExpandedChange = {
+                            player1Expanded = !player1Expanded
+                        }
+                    ) {
+                        TextField(
+                            value = player1Name,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Player 1") },
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(
+                                    expanded = player1Expanded
+                                )
+                            },
+                            modifier = Modifier
+                                .menuAnchor()
+                                .width(280.dp)
+                        )
+
+                        ExposedDropdownMenu(
+                            expanded = player1Expanded,
+                            onDismissRequest = {
+                                player1Expanded = false
+                            }
+                        ) {
+                            savedPlayers
+                                .filter {
+                                    it.playerName !in listOf(
+                                        player2Name,
+                                        player3Name,
+                                        player4Name
+                                    )
+                                }
+                                .forEach { player ->
+                                    DropdownMenuItem(
+                                        text = { Text(player.playerName) },
+                                        onClick = {
+                                            player1Name = player.playerName
+                                            player1Expanded = false
+                                        }
+                                    )
+                                }
+                        }
+                    }
+                    ExposedDropdownMenuBox(
+                        expanded = player2Expanded,
+                        onExpandedChange = {
+                            player2Expanded = !player2Expanded
+                        }
+                    ) {
+                        TextField(
+                            value = player2Name,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Player 2") },
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(
+                                    expanded = player2Expanded
+                                )
+                            },
+                            modifier = Modifier
+                                .menuAnchor()
+                                .width(280.dp)
+                        )
+
+                        ExposedDropdownMenu(
+                            expanded = player2Expanded,
+                            onDismissRequest = {
+                                player2Expanded = false
+                            }
+                        ) {
+                            savedPlayers
+                                .filter {
+                                    it.playerName !in listOf(
+                                        player1Name,
+                                        player3Name,
+                                        player4Name
+                                    )
+                                }
+                                .forEach { player ->
+                                    DropdownMenuItem(
+                                        text = { Text(player.playerName) },
+                                        onClick = {
+                                            player2Name = player.playerName
+                                            player2Expanded = false
+                                        }
+                                    )
+                                }
+                        }
+                    }
+                    ExposedDropdownMenuBox(
+                        expanded = player3Expanded,
+                        onExpandedChange = {
+                            player3Expanded = !player3Expanded
+                        }
+                    ) {
+                        TextField(
+                            value = player3Name,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Player 3") },
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(
+                                    expanded = player3Expanded
+                                )
+                            },
+                            modifier = Modifier
+                                .menuAnchor()
+                                .width(280.dp)
+                        )
+
+                        ExposedDropdownMenu(
+                            expanded = player3Expanded,
+                            onDismissRequest = {
+                                player3Expanded = false
+                            }
+                        ) {
+                            savedPlayers
+                                .filter {
+                                    it.playerName !in listOf(
+                                        player2Name,
+                                        player1Name,
+                                        player4Name
+                                    )
+                                }
+                                .forEach { player ->
+                                    DropdownMenuItem(
+                                        text = { Text(player.playerName) },
+                                        onClick = {
+                                            player3Name = player.playerName
+                                            player3Expanded = false
+                                        }
+                                    )
+                                }
+                        }
+                    }
+                    ExposedDropdownMenuBox(
+                        expanded = player4Expanded,
+                        onExpandedChange = {
+                            player4Expanded = !player4Expanded
+                        }
+                    ) {
+                        TextField(
+                            value = player4Name,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Player 4") },
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(
+                                    expanded = player4Expanded
+                                )
+                            },
+                            modifier = Modifier
+                                .menuAnchor()
+                                .width(280.dp)
+                        )
+
+                        ExposedDropdownMenu(
+                            expanded = player4Expanded,
+                            onDismissRequest = {
+                                player4Expanded = false
+                            }
+                        ) {
+                            savedPlayers
+                                .filter {
+                                    it.playerName !in listOf(
+                                        player2Name,
+                                        player3Name,
+                                        player1Name
+                                    )
+                                }
+                                .forEach { player ->
+                                    DropdownMenuItem(
+                                        text = { Text(player.playerName) },
+                                        onClick = {
+                                            player4Name = player.playerName
+                                            player4Expanded = false
+                                        }
+                                    )
+                                }
+                        }
+                    }
 
                     if (shakeDetected) { //if shake is detected and there's already a firstPlayer, show the name on screen
                         if (firstPlayer.isNotBlank()) {
@@ -290,20 +480,24 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
                     confirmButton = {
                         Button(
                             onClick = {
-                                val intent = Intent(this@GameSetUp, LifeTracker::class.java)
+//                                only allows game to start if the 4 players were chosen
+                                if (player1Name.isNotBlank() && player2Name.isNotBlank() && player3Name.isNotBlank() && player4Name.isNotBlank()) {
+
+                                    val intent = Intent(this@GameSetUp, LifeTracker::class.java)
 
 //                            passing on player names to life tracker activity
-                                intent.putExtra("PLAYER_1", player1Name)
-                                intent.putExtra("PLAYER_2", player2Name)
-                                intent.putExtra("PLAYER_3", player3Name)
-                                intent.putExtra("PLAYER_4", player4Name)
+                                    intent.putExtra("PLAYER_1", player1Name)
+                                    intent.putExtra("PLAYER_2", player2Name)
+                                    intent.putExtra("PLAYER_3", player3Name)
+                                    intent.putExtra("PLAYER_4", player4Name)
 
-                                intent.putExtra(
-                                    "FIRST_PLAYER",
-                                    firstPlayer
-                                ) //passing on first player to life tracker
+                                    intent.putExtra(
+                                        "FIRST_PLAYER",
+                                        firstPlayer
+                                    ) //passing on first player to life tracker
 
-                                startActivity(intent)
+                                    startActivity(intent)
+                                }
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xff607d8b),
