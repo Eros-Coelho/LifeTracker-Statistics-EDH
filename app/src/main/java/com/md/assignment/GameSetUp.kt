@@ -173,6 +173,9 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
 
         setContent {
             var showShakeDialog by remember { mutableStateOf(false) } //variable to show pop up notification when needed
+            var showAddPlayerDialog by remember {mutableStateOf(false)} //show pop up to add new player when needed
+            var newPlayerName by remember {mutableStateOf("")} //show new player name text field
+            var newPlayerNameError by remember {mutableStateOf("")} //show error message on inputting new player name
 
             var player1Expanded by remember { mutableStateOf(false) }
             var player2Expanded by remember { mutableStateOf(false) }
@@ -384,6 +387,20 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
                         }
                     }
 
+                    Button(onClick = {
+                        newPlayerName = ""
+                        newPlayerNameError = ""
+                        showAddPlayerDialog = true
+                    },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF607D8B),
+                            contentColor = Color(0XFFFFFFFF)
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Add New Player")
+                    }
+
                     if (shakeDetected) { //if shake is detected and there's already a firstPlayer, show the name on screen
                         if (firstPlayer.isNotBlank()) {
                             Text("$firstPlayer goes first!")
@@ -519,6 +536,97 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xff607d8b),
                                 contentColor = Color(0xffffffff)
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
+
+            if (showAddPlayerDialog) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showAddPlayerDialog = false
+                    },
+                    title = {
+                        Text("Add New Player")
+                    },
+                    text = {
+                        Column {
+                            TextField(
+                                value = newPlayerName,
+                                onValueChange = {
+                                    newPlayerName = it
+                                    newPlayerNameError = ""
+                                },
+                                label = {
+                                    Text("Player Name")
+                                },
+                                isError = newPlayerNameError.isNotEmpty()
+                            )
+                            if (newPlayerNameError.isNotEmpty()){
+                                Text(
+                                    text =newPlayerNameError,
+                                    color = Color.Red,
+                                )
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                val name = newPlayerName.trim()
+
+                                if (name.isBlank()){
+                                    newPlayerNameError = "Please enter a name!"
+                                } else {
+                                    lifecycleScope.launch {
+                                        try {
+                                            val playerDao = DatabaseProvider
+                                                .getDatabase(this@GameSetUp)
+                                                .playerDao()
+
+                                            val existingPlayers = playerDao.getAllPlayers()
+
+                                            if (existingPlayers.any {it.playerName.equals(name, ignoreCase = true)
+                                            })
+                                            {
+                                                newPlayerNameError = "There is already a player with that name!"
+                                            } else {
+                                                playerDao.insertPlayer(
+                                                    Player(playerName = name)
+                                                )
+                                                savedPlayers = playerDao.getAllPlayers()
+
+                                                showAddPlayerDialog = false
+                                                newPlayerName = ""
+                                            }
+                                        } catch(e: Exception) {
+                                            newPlayerNameError = "Could not save player, please try again"
+                                        }
+                                    }
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xff607d8b),
+                                contentColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Save")
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = {
+                            showAddPlayerDialog = false
+                            newPlayerName = ""
+                            newPlayerNameError = ""
+                        },
+                            colors= ButtonDefaults.buttonColors(
+                                containerColor = Color(0xff607d8b),
+                                contentColor = Color.White
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {

@@ -38,6 +38,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 class LifeTracker : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,6 +65,8 @@ class LifeTracker : ComponentActivity() {
             val player2Life = remember { mutableIntStateOf(40) }
             val player3Life = remember { mutableIntStateOf(40) }
             val player4Life = remember { mutableIntStateOf(40) }
+
+            var showWinnerDialog by remember { mutableStateOf(false) } //variable for showing pop up when game is ended
 
 //            no box on this activity because I needed a specific layout for the life tracker itself
             Column(
@@ -156,7 +161,9 @@ class LifeTracker : ComponentActivity() {
                     )
 
                     Button(
-                        onClick = {},
+                        onClick = {
+                            showWinnerDialog = true
+                        },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xff607d8b),
                             contentColor = Color(0xffffffff)
@@ -209,6 +216,50 @@ class LifeTracker : ComponentActivity() {
                         }
                     }
                 }
+            }
+            if(showWinnerDialog){
+                AlertDialog(
+                    onDismissRequest = {
+                        showWinnerDialog = false
+                    },
+                    title = {
+                        Text("Who won this game?")
+                    },
+                    text = {
+                        Column {
+                            Text("Select the winner: ")
+
+                            Button(onClick = {
+                                showWinnerDialog = false
+                            }) {
+                                Text(player1Name)
+                            }
+                            Button(onClick = {
+                                showWinnerDialog = false
+                            }) {
+                                Text(player2Name)
+                            }
+                            Button(onClick = {
+                                showWinnerDialog = false
+                            }) {
+                                Text(player3Name)
+                            }
+                            Button(onClick = {
+                                showWinnerDialog = false
+                            }) {
+                                Text(player4Name)
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = {
+                        Button(onClick = {
+                            showWinnerDialog = false
+                        }) {
+                            Text("Cancel")
+                        }
+                    }
+                )
             }
         }
     }
