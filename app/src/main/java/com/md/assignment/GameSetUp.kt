@@ -177,6 +177,7 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
             var newPlayerName by remember {mutableStateOf("")} //show new player name text field
             var newPlayerNameError by remember {mutableStateOf("")} //show error message on inputting new player name
 
+//            tracking whether each player dropdown menu is showing or not
             var player1Expanded by remember { mutableStateOf(false) }
             var player2Expanded by remember { mutableStateOf(false) }
             var player3Expanded by remember { mutableStateOf(false) }
@@ -194,21 +195,21 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
                         .offset(y = 150.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-//                    text fields for users to enter players' names
+//                    dropdown menus for players' names
                     Text(
                         text = "Game Set Up",
                         color = Color.White,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
-
+//                    dropdown menus for users to select which registered players will be participating in this specific game
                     ExposedDropdownMenuBox(
                         expanded = player1Expanded,
                         onExpandedChange = {
                             player1Expanded = !player1Expanded
                         }
                     ) {
-                        TextField(
+                        TextField( //shows dropdown menu, doesn't allow users to manually edit it
                             value = player1Name,
                             onValueChange = {},
                             readOnly = true,
@@ -226,10 +227,10 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
                         ExposedDropdownMenu(
                             expanded = player1Expanded,
                             onDismissRequest = {
-                                player1Expanded = false
+                                player1Expanded = false //closes dropdown menu
                             }
                         ) {
-                            savedPlayers
+                            savedPlayers //filtering to prevent duplicates
                                 .filter {
                                     it.playerName !in listOf(
                                         player2Name,
@@ -237,6 +238,7 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
                                         player4Name
                                     )
                                 }
+//                                loops through registered players and shows all players that haven't been selected in other dropdown menus yet
                                 .forEach { player ->
                                     DropdownMenuItem(
                                         text = { Text(player.playerName) },
@@ -387,6 +389,7 @@ class GameSetUp : ComponentActivity(), SensorEventListener {
                         }
                     }
 
+//                    button to register a new player
                     Button(onClick = {
                         newPlayerName = ""
                         newPlayerNameError = ""
