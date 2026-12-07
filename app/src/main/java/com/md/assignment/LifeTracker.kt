@@ -41,6 +41,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import android.util.Log
+import android.widget.Toast
 
 class LifeTracker : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,6 +71,39 @@ class LifeTracker : ComponentActivity() {
             val player4Life = remember { mutableIntStateOf(40) }
 
             var showWinnerDialog by remember { mutableStateOf(false) } //variable for showing pop up when game is ended
+
+            fun saveGame(winner: String) {
+                lifecycleScope.launch {
+                    try {
+                        val gameDao = DatabaseProvider
+                            .getDatabase(this@LifeTracker)
+                            .gameDao()
+
+                        gameDao.insertGame(
+                            Game(
+                                player1 = player1Name,
+                                player2 = player2Name,
+                                player3 = player3Name,
+                                player4 = player4Name,
+                                winner = winner,
+                                rounds = round.intValue
+                            )
+                        )
+                        Log.d("GameDatabase", "Game saved successfully, winner: $winner")
+
+                        showWinnerDialog = false
+                        finish()
+                    } catch (e: Exception){
+                        Log.e("GameDatabase", "Failed to save the game", e)
+
+                        Toast.makeText(
+                            this@LifeTracker,
+                            "Could not save the game, please try again!",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
 
 //            no box on this activity because I needed a specific layout for the life tracker itself
             Column(
@@ -227,25 +264,25 @@ class LifeTracker : ComponentActivity() {
                     },
                     text = {
                         Column {
-                            Text("Select the winner: ")
+                            Text("Select the winner: ") //buttons for each player, will call on saveGame and place the chosen player as the winner
 
                             Button(onClick = {
-                                showWinnerDialog = false
+                                saveGame(player1Name)
                             }) {
                                 Text(player1Name)
                             }
                             Button(onClick = {
-                                showWinnerDialog = false
+                                saveGame(player2Name)
                             }) {
                                 Text(player2Name)
                             }
                             Button(onClick = {
-                                showWinnerDialog = false
+                                saveGame(player3Name)
                             }) {
                                 Text(player3Name)
                             }
                             Button(onClick = {
-                                showWinnerDialog = false
+                                saveGame(player4Name)
                             }) {
                                 Text(player4Name)
                             }

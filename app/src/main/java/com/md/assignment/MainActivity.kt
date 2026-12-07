@@ -39,8 +39,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-//            box to make it so the buttons are shown in the centre of the screen for now
-//            will probably change the centering when I do these pages on future milestones
+//            box to make it so the buttons are shown in the centre of the screen
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -84,35 +83,6 @@ class MainActivity : ComponentActivity() {
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text("View Statistics")
-                    }
-                    Button(onClick = {
-                        lifecycleScope.launch {
-                            try {
-                                val gameDao = DatabaseProvider
-                                    .getDatabase(this@MainActivity)
-                                    .gameDao()
-
-                                gameDao.insertGame(
-                                    Game(
-                                        player1 = "Test Player 1",
-                                        player2 = "Test Player 2",
-                                        player3 = "Test Player 3",
-                                        player4 = "Test Player 4",
-                                        winner = "Test Player 1",
-                                        rounds = 8
-                                    )
-                                )
-//                                retrieving all saved games
-                                val games = gameDao.getAllGames()
-
-                                Log.d("GameDatabaseTest", "Saved games: $games")
-
-                            } catch (e: Exception) {
-                                Log.e("GameDatabaseTest", "Game database test failed", e)
-                            }
-                        }
-                    }) {
-                        Text("Test Database")
                     }
 
 //                    some banter specific to players of the game
