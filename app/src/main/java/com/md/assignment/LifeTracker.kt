@@ -72,14 +72,14 @@ class LifeTracker : ComponentActivity() {
 
             var showWinnerDialog by remember { mutableStateOf(false) } //variable for showing pop up when game is ended
 
-            fun saveGame(winner: String) {
-                lifecycleScope.launch {
-                    try {
+            fun saveGame(winner: String) { //saving completed game to the database
+                lifecycleScope.launch { //launching a coroutine to perform database operation
+                    try { //getting access to game DAO
                         val gameDao = DatabaseProvider
                             .getDatabase(this@LifeTracker)
                             .gameDao()
 
-                        gameDao.insertGame(
+                        gameDao.insertGame( //creating a game object with game details and inserting it into the database
                             Game(
                                 player1 = player1Name,
                                 player2 = player2Name,
@@ -89,9 +89,10 @@ class LifeTracker : ComponentActivity() {
                                 rounds = round.intValue
                             )
                         )
+//                        logging successful database insertion
                         Log.d("GameDatabase", "Game saved successfully, winner: $winner")
 
-                        showWinnerDialog = false
+                        showWinnerDialog = false //closing dialog and returning to previous screen
                         finish()
                     } catch (e: Exception){
                         Log.e("GameDatabase", "Failed to save the game", e)
